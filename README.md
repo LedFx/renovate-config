@@ -17,8 +17,9 @@ Renovate's onboarding PR suggests this preset automatically, because it lives in
 
 - `config:best-practices`: digest-pinned Actions and Docker images, abandoned-package detection, weekly lock file maintenance.
 - Renovate opens and rebases update PRs once a week, before 04:00 UTC on Monday (`schedule:weekly`). Automerge still happens whenever CI goes green, and security fixes don't wait for the schedule.
+- Lock file maintenance is created before other updates (`prPriority`). Renovate would otherwise create it last, and its limit of two new PRs an hour often ends the Monday window first. Only security fixes go ahead of it.
 - Dependency updates normally wait 14 days after release (npm included); majors wait 30 days. The reviewed release action exception below has no waiting period.
-- Minor, patch, digest, pin and lock file updates automerge (squash) once CI is green. Majors never automerge.
+- Minor, patch, digest, pin and lock file updates automerge (squash) once CI is green. Majors never automerge. For now, lock file maintenance in LedFx/LedFx waits for a person; the rule goes once the next refresh there is merged.
 - `requires-python` is never updated: it's a support policy. Python/Node runtime bumps (base images, `.python-version`, `.nvmrc`) never automerge.
 - Security fixes skip the wait, provided Dependabot alerts are on in the repo.
 - Conventional Commit prefixes on commits and PR titles (`chore(deps): …`, `fix(deps): …`).

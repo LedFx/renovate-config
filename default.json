@@ -57,6 +57,23 @@
       "automerge": false
     },
     {
+      "description": "Lock file maintenance first. By default Renovate creates it after every other update, and prHourlyLimit (2 an hour) often ends Monday's window before its turn. Security updates still go ahead of it.",
+      "matchUpdateTypes": [
+        "lockFileMaintenance"
+      ],
+      "prPriority": 1
+    },
+    {
+      "description": "A person looks through LedFx/LedFx's next lock file refresh: uv.lock was last refreshed on 2026-10-12. Remove this rule once that refresh is merged, and later ones merge themselves again.",
+      "matchRepositories": [
+        "LedFx/LedFx"
+      ],
+      "matchUpdateTypes": [
+        "lockFileMaintenance"
+      ],
+      "automerge": false
+    },
+    {
       "description": "requires-python states which Pythons a project supports; it is a policy, not a dependency. Left alone, Renovate raises the floor to the newest Python (LedFx/LedFx#1861 would have dropped 3.10-3.13).",
       "matchDepTypes": [
         "requires-python"
