@@ -18,8 +18,8 @@ Renovate's onboarding PR suggests this preset automatically, because it lives in
 - `config:best-practices`: digest-pinned Actions and Docker images, abandoned-package detection, weekly lock file maintenance.
 - Renovate opens and rebases update PRs once a week, before 04:00 UTC on Monday (`schedule:weekly`). Automerge still happens whenever CI goes green, and security fixes don't wait for the schedule.
 - Lock file maintenance is created before other updates (`prPriority`). Renovate would otherwise create it last, and its limit of two new PRs an hour often ends the Monday window first. Only security fixes go ahead of it.
-- Dependency updates normally wait 14 days after release (npm included); majors wait 30 days. The reviewed release action exception below has no waiting period.
-- Minor, patch, digest, pin and lock file updates automerge (squash) once CI is green. Majors never automerge. For now, lock file maintenance in LedFx/LedFx waits for a person; the rule goes once the next refresh there is merged.
+- Dependency updates normally wait 14 days after release (npm included); majors wait 30 days. The two exceptions below have no waiting period.
+- Minor, patch, digest, pin and lock file updates automerge (squash) once CI is green. Majors never automerge, nor do the two exceptions below. For now, lock file maintenance in LedFx/LedFx waits for a person; the rule goes once the next refresh there is merged.
 - `requires-python` is never updated: it's a support policy. Python/Node runtime bumps (base images, `.python-version`, `.nvmrc`) never automerge.
 - Security fixes skip the wait, provided Dependabot alerts are on in the repo.
 - Conventional Commit prefixes on commits and PR titles (`chore(deps): …`, `fix(deps): …`).
@@ -33,7 +33,7 @@ branch with no passing checks, but only branch protection guarantees checks exis
 ## Shared release action
 
 `LedFx/release-ci` is publication infrastructure: every update requires a person
-to review it, including minor, patch and digest changes. Its narrow, last package
+to review it, including minor, patch and digest changes. Its narrow package
 rule removes the normal age and weekly scheduling delays, while keeping immutable
 SHA pins. Other dependencies keep their existing delays, schedule and merge policy;
 the five-PR concurrency limit still applies.
@@ -56,6 +56,20 @@ run. See the [GitHub Actions manager documentation](https://docs.renovatebot.com
 Repo-specific rules go in that repo's `renovate.json`; they're applied after this
 preset and win. Keep later consumer rules from overriding this action's manual
 review and release tracking policy.
+
+## Shared checks and autofix
+
+Repositories use [`LedFx/.github`](https://github.com/LedFx/.github) at a commit of its
+`main`: the checks in `hk.pkl`, and the autofix workflow.
+
+```pkl
+amends "hk:/git/github.com/LedFx/.github@<commit sha>/hk/base.pkl"
+```
+
+A custom manager finds that line, and the `github-actions` manager finds the workflow.
+Both move in one pull request, in the weekly window. A commit has no release date, so
+the 14-day wait would hold it forever: the last package rule takes the wait away. A
+person merges it, because what is on `main` there can run code in every other repository.
 
 ## Changing it
 
