@@ -17,6 +17,21 @@
   "pre-commit": {
     "enabled": true
   },
+  "customManagers": [
+    {
+      "description": "The commit of LedFx/.github whose shared checks an hk.pkl amends.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)hk\\.pkl$/"
+      ],
+      "matchStrings": [
+        "amends \"hk:/git/github\\.com/(?<depName>LedFx/\\.github)@(?<currentDigest>[a-f0-9]{40})/hk/base\\.pkl\""
+      ],
+      "currentValueTemplate": "main",
+      "packageNameTemplate": "https://github.com/{{{depName}}}",
+      "datasourceTemplate": "git-refs"
+    }
+  ],
   "packageRules": [
     {
       "description": "npm waits 14 days like everything else. config:best-practices extends security:minimumReleaseAgeNpm (3 days) as a package rule, which beats the top-level value; this later rule wins. Only minor and patch: update types without a release timestamp (pin, bump, lockFileMaintenance) must not wait or they wait forever.",
@@ -116,6 +131,16 @@
       "schedule": [
         "at any time"
       ],
+      "automerge": false
+    },
+    {
+      "description": "Commits of LedFx/.github, in hk.pkl and in workflows. They have no release date, so the usual wait would hold them forever. A person merges them, because what is on main there can run code in every other repository.",
+      "matchPackageNames": [
+        "LedFx/.github",
+        "https://github.com/LedFx/.github"
+      ],
+      "pinDigests": true,
+      "minimumReleaseAge": "0 days",
       "automerge": false
     }
   ]
