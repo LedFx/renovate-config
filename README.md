@@ -16,7 +16,7 @@ Renovate's onboarding PR suggests this preset automatically, because it lives in
 ## Policy
 
 - `config:best-practices`: digest-pinned Actions and Docker images, abandoned-package detection, weekly lock file maintenance.
-- Renovate opens and rebases update PRs once a week, before 04:00 UTC on Monday (`schedule:weekly`). Automerge still happens whenever CI goes green, and security fixes don't wait for the schedule.
+- Renovate opens update PRs once a week, before 04:00 UTC on Monday (`schedule:weekly`). Automerge doesn't wait for the schedule, it happens whenever CI goes green. Security fixes don't wait for it either.
 - Lock file maintenance is created before other updates (`prPriority`). Renovate would otherwise create it last, and its limit of two new PRs an hour often ends the Monday window first. Only security fixes go ahead of it.
 - Dependency updates normally wait 14 days after release (npm included); majors wait 30 days. The two exceptions below have no waiting period.
 - Minor, patch, digest, pin and lock file updates automerge (squash) once CI is green. Majors never automerge, nor do the two exceptions below. For now, lock file maintenance in LedFx/LedFx waits for a person; the rule goes once the next refresh there is merged.
@@ -27,8 +27,25 @@ Renovate's onboarding PR suggests this preset automatically, because it lives in
 - Hook `rev`s in `.pre-commit-config.yaml` are updated too (the `pre-commit` manager is off by default in Renovate). prek reads the same file.
 - ruff minor releases never automerge: on 0.x they can change formatting or default rules repo-wide.
 
-Automerge is only as safe as the repo's required checks. Renovate won't merge a
-branch with no passing checks, but only branch protection guarantees checks exist.
+Automerge is only as safe as the repo's required checks. Renovate itself won't merge a
+branch with no passing checks, but GitHub's auto-merge (`platformAutomerge`) waits only
+for the checks that branch protection requires.
+
+## Merge queue
+
+In a repository with a [merge queue](https://github.com/LedFx/.github/blob/main/docs/merge-queue.md),
+an automerge goes through the queue:
+
+- Renovate turns on GitHub's auto-merge when it opens the PR.
+- Once the PR's required checks are green, GitHub puts it into the queue.
+- The queue tests it again on the newest `main`, and merges it if that is green too.
+
+This needs "Allow auto-merge" in the repository's settings. Where Renovate can't turn
+auto-merge on, it tries to merge the PR itself on a later run, once the checks are green,
+and adds it to the queue when GitHub refuses that.
+
+Renovate doesn't rebase a PR just because `main` moved on, only for a conflict: the queue
+does that testing. A major still waits for a person, who puts it into the queue.
 
 ## Shared release action
 
@@ -73,9 +90,17 @@ person merges it, because what is on `main` there can run code in every other re
 
 ## Changing it
 
-This file is read from `main` on every Renovate run in every repo that extends
-it. Validate before merging:
+`default.json` is read from `main` on every Renovate run in every repo that extends
+it. Check a change before merging, as CI does. `mise run check` runs the
+[shared checks](https://github.com/LedFx/.github#checks) with [mise](https://mise.jdx.dev),
+and Docker runs Renovate's own validator, in the image that
+`.github/workflows/ci.yml` pins and Renovate updates:
 
 ```sh
-npx --yes --package renovate -- renovate-config-validator default.json
+image=$(grep -o 'renovate/renovate:.*' .github/workflows/ci.yml)
+docker run --rm -v "$PWD:/w:ro" -w /w --entrypoint renovate-config-validator \
+  "$image" --strict --no-global default.json renovate.json
 ```
+
+The validator doesn't look up presets or read durations: a misspelled preset
+(`config:best-practises`) or age (`14 dayz`) passes. Look twice when you change one.
