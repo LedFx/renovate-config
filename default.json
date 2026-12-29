@@ -9,7 +9,8 @@
   "semanticCommits": "enabled",
   "automergeStrategy": "squash",
   "platformAutomerge": true,
-  "prConcurrentLimit": 5,
+  "prConcurrentLimit": 10,
+  "prHourlyLimit": 0,
   "labels": [
     "dependencies"
   ],
@@ -65,6 +66,77 @@
       "automerge": true
     },
     {
+      "description": "One PR for all GitHub Actions. Out of every batch stays what a person merges, as a batch merges itself only when each update in it may.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "matchPackageNames": [
+        "!korthout/backport-action"
+      ],
+      "groupName": "GitHub Actions"
+    },
+    {
+      "description": "One PR for all Python packages. Our own come at once and by themselves (LedFx/LedFx's renovate.json).",
+      "matchManagers": [
+        "pep621",
+        "pip_requirements",
+        "pre-commit"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "matchPackageNames": [
+        "!aubio-ledfx",
+        "!audio-hotplug",
+        "!ledfx-senders",
+        "!pyfastnoiselite-ledfx",
+        "!samplerate-ledfx"
+      ],
+      "groupName": "Python packages"
+    },
+    {
+      "description": "One PR for all npm packages.",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "npm packages"
+    },
+    {
+      "description": "One PR for all Docker images.",
+      "matchManagers": [
+        "dockerfile",
+        "docker-compose"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "groupName": "Docker images"
+    },
+    {
+      "description": "One PR for the tools in mise.toml.",
+      "matchManagers": [
+        "mise"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "mise tools"
+    },
+    {
       "description": "Majors always wait for a person.",
       "matchUpdateTypes": [
         "major"
@@ -72,7 +144,7 @@
       "automerge": false
     },
     {
-      "description": "Lock file maintenance first. By default Renovate creates it after every other update, and prHourlyLimit (2 an hour) often ends Monday's window before its turn. Security updates still go ahead of it.",
+      "description": "Lock file maintenance first. By default Renovate creates it after every other update, and Monday's window could end before its turn. Security updates still go ahead of it.",
       "matchUpdateTypes": [
         "lockFileMaintenance"
       ],
@@ -97,7 +169,7 @@
     },
     {
       "description": "A new Python or Node runtime (Docker base image, .python-version, .nvmrc) changes what a project ships on; a person reviews it even when it is only a minor version.",
-      "matchPackageNames": [
+      "matchDepNames": [
         "python",
         "node"
       ],
@@ -105,6 +177,7 @@
         "major",
         "minor"
       ],
+      "groupName": null,
       "automerge": false
     },
     {
@@ -116,6 +189,7 @@
       "matchUpdateTypes": [
         "minor"
       ],
+      "groupName": null,
       "automerge": false
     },
     {
@@ -131,6 +205,7 @@
       "schedule": [
         "at any time"
       ],
+      "groupName": null,
       "automerge": false
     },
     {
@@ -141,6 +216,7 @@
       ],
       "pinDigests": true,
       "minimumReleaseAge": "0 days",
+      "groupName": null,
       "automerge": false
     }
   ]

@@ -17,19 +17,27 @@ Renovate's onboarding PR suggests this preset automatically, because it lives in
 
 - `config:best-practices`: digest-pinned Actions and Docker images, abandoned-package detection, weekly lock file maintenance.
 - Renovate opens update PRs once a week, before 04:00 UTC on Monday (`schedule:weekly`). Automerge doesn't wait for the schedule, it happens whenever CI goes green. Security fixes don't wait for it either.
-- Lock file maintenance is created before other updates (`prPriority`). Renovate would otherwise create it last, and its limit of two new PRs an hour often ends the Monday window first. Only security fixes go ahead of it.
+- Lock file maintenance is created before other updates (`prPriority`). Renovate would otherwise create it last, and the Monday window could end first. Only security fixes go ahead of it.
 - Dependency updates normally wait 14 days after release (npm included); majors wait 30 days. The two exceptions below have no waiting period.
 - Minor, patch, digest, pin and lock file updates automerge (squash) once CI is green. Majors never automerge, nor do the two exceptions below. For now, lock file maintenance in LedFx/LedFx waits for a person; the rule goes once the next refresh there is merged.
 - `requires-python` is never updated: it's a support policy. Python/Node runtime bumps (base images, `.python-version`, `.nvmrc`) never automerge.
 - Security fixes skip the wait, provided Dependabot alerts are on in the repo.
 - Conventional Commit prefixes on commits and PR titles (`chore(deps): …`, `fix(deps): …`).
-- At most 5 open Renovate PRs per repo, labelled `dependencies`.
+- At most 10 open Renovate PRs per repo, labelled `dependencies`, and no limit an hour. With 5, and Renovate's default of 2 an hour, LedFx/LedFx got about 8 updates a week and the rest had to wait.
+- Minor, patch and digest updates come in batches: one PR each for GitHub Actions, Python packages, npm packages, Docker images and the tools in `mise.toml`. See [Batches](#batches).
 - Hook `rev`s in `.pre-commit-config.yaml` are updated too (the `pre-commit` manager is off by default in Renovate). prek reads the same file.
 - ruff minor releases never automerge: on 0.x they can change formatting or default rules repo-wide.
 
 Automerge is only as safe as the repo's required checks. Renovate itself won't merge a
 branch with no passing checks, but GitHub's auto-merge (`platformAutomerge`) waits only
 for the checks that branch protection requires.
+
+## Batches
+
+- An update that is still in its waiting time holds up no batch: Renovate leaves it out until it is old enough.
+- A batch merges itself only when each update in it may. So what a person merges is in none, and neither are security fixes, majors and our own packages. For a new update that a person must read, set `"groupName": null` beside `"automerge": false`.
+- One bad update turns its whole batch red. Hold it with `allowedVersions` in that repo's `renovate.json`, and the others go in.
+- When Renovate can't look up a package ("Package lookup failures" on the dashboard), it opens no batch in that run. That is mostly over at the next run. If the same package stays there, mend it, or no batch comes any more.
 
 ## Merge queue
 
@@ -53,7 +61,7 @@ does that testing. A major still waits for a person, who puts it into the queue.
 to review it, including minor, patch and digest changes. Its narrow package
 rule removes the normal age and weekly scheduling delays, while keeping immutable
 SHA pins. Other dependencies keep their existing delays, schedule and merge policy;
-the five-PR concurrency limit still applies.
+the limit of open PRs still applies.
 
 Consumers should use a full commit SHA with its released version comment:
 
