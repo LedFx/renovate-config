@@ -95,7 +95,7 @@
       "matchPackageNames": [
         "!aubio-ledfx",
         "!audio-hotplug",
-        "!ledfx-senders",
+        "!led-protocols",
         "!pyfastnoiselite-ledfx",
         "!samplerate-ledfx"
       ],
